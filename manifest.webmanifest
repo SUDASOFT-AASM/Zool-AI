@@ -1,0 +1,92 @@
+{
+ "id": "./",
+ "name": "Zool AI | قرشي",
+ "short_name": "Zool AI",
+ "description": "قرشي، مساعدك السوداني الذكي. دردشة وصور وبحث في الويب.",
+ "lang": "ar",
+ "dir": "rtl",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "display_override": [
+  "standalone",
+  "minimal-ui"
+ ],
+ "orientation": "portrait",
+ "background_color": "#16403c",
+ "theme_color": "#10222a",
+ "categories": [
+  "productivity",
+  "utilities"
+ ],
+ "prefers_related_applications": false,
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "محادثة جديدة",
+   "short_name": "جديدة",
+   "url": "./",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "إنشاء صورة",
+   "short_name": "صورة",
+   "url": "./?gen=1",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  }
+ ],
+ "share_target": {
+  "action": "./",
+  "method": "GET",
+  "params": {
+   "title": "title",
+   "text": "text",
+   "url": "url"
+  }
+ },
+ "screenshots": [
+  {
+   "src": "shot-1.png",
+   "sizes": "780x1560",
+   "type": "image/png",
+   "form_factor": "narrow",
+   "label": "الشاشة الرئيسية"
+  },
+  {
+   "src": "shot-2.png",
+   "sizes": "780x1560",
+   "type": "image/png",
+   "form_factor": "narrow",
+   "label": "محادثة مع مصادر واقتراحات"
+  }
+ ]
+}
