@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>لوحة تحكم Zool AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--text:#1d2422;--muted:#667572;--line:#e3e0d7;--acc:#0b7a6e;--accsoft:#d6efe9;--red:#c62828;--gold:#e9b949}
+*{box-sizing:border-box;margin:0}
+body{font-family:'Tajawal',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.7}
+[hidden]{display:none!important}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:15px;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--text);width:100%}
+textarea{min-height:70px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+.btn{border:0;border-radius:10px;padding:10px 18px;font-size:15px;font-weight:700;background:var(--acc);color:#fff}
+.btn.sec{background:var(--accsoft);color:var(--acc)}.btn.red{background:#fde7e7;color:var(--red)}.btn.sm{padding:7px 12px;font-size:13.5px}
+.wrap{max-width:980px;margin:0 auto;padding:14px 14px 60px}
+header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.hrow{max-width:980px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hrow h1{font-size:20px;flex:1;min-width:150px}
+nav{display:flex;gap:6px;overflow-x:auto;padding:0 14px 10px;max-width:980px;margin:0 auto}
+nav button{border:0;background:transparent;padding:8px 16px;border-radius:999px;font-size:15px;color:var(--muted);white-space:nowrap}
+nav button.on{background:var(--accsoft);color:var(--acc);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.stat b{display:block;font-size:26px;color:var(--acc)}.stat span{font-size:13px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.card h3{font-size:16px;margin-bottom:8px}
+.bars{display:flex;align-items:flex-end;gap:6px;height:150px;padding-top:10px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11px;color:var(--muted)}
+.bar i{display:block;width:100%;max-width:34px;background:linear-gradient(180deg,#22c58b,#0e8f86);border-radius:6px 6px 0 0;min-height:2px}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12.5px;background:var(--accsoft);color:var(--acc);font-weight:700}
+.badge.max{background:#fbeccb;color:#8a5b00}.badge.free{background:#eceae3;color:var(--muted)}.badge.red{background:#fde7e7;color:var(--red)}
+.urow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.urow .sp{flex:1}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.f3{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.muted{color:var(--muted);font-size:13.5px}
+#gate{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;display:flex;align-items:center;justify-content:center;padding:16px}
+#modal img{max-width:100%;max-height:88vh;border-radius:12px;background:#fff}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 20px;border-radius:999px;z-index:30;display:none}
+.plan{border:1.5px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
+</style>
+</head>
+<body>
+<div id="gate">
+  <h1>لوحة تحكم Zool AI</h1>
+  <p id="gmsg" class="muted">سجّل الدخول بحساب الأدمن</p>
+  <button class="btn" id="gbtn">الدخول بحساب Google</button>
+</div>
+
+<div id="app" hidden>
+<header>
+  <div class="hrow"><h1>لوحة تحكم Zool AI</h1><span class="muted" id="who"></span><a href="./" class="btn sec sm" style="text-decoration:none">التطبيق</a><button class="btn red sm" id="out">خروج</button></div>
+  <nav id="tabs"><button data-t="ov" class="on">نظرة عامة</button><button data-t="us">المستخدمون</button><button data-t="pay">المدفوعات <span id="pbadge" class="badge red" hidden></span></button><button data-t="set">الإعدادات والخطط</button></nav>
+</header>
+<div class="wrap">
+  <section id="t-ov"></section>
+  <section id="t-us" hidden>
+    <div class="urow" style="margin-top:14px"><input id="uq" placeholder="ابحث بالاسم أو البريد"><button class="btn" id="usearch">بحث</button></div>
+    <div id="ulist"></div>
+  </section>
+  <section id="t-pay" hidden>
+    <div class="urow" style="margin-top:14px"><select id="pfilter" style="width:auto"><option value="pending">قيد المراجعة</option><option value="approved">المقبولة</option><option value="rejected">المرفوضة</option><option value="all">الكل</option></select></div>
+    <div id="plist"></div>
+  </section>
+  <section id="t-set" hidden></section>
+</div>
+</div>
+<div id="modal" hidden><img id="mimg" alt=""></div>
+<div id="toast"></div>
+
+<script>
+const SB = 'https://rqnjdnfihdljchdvftyc.supabase.co', KEY = 'sb_publishable_M3suH4lG7t4i-fCrt9-BQw_Nc25sJ7G';
+const $ = s => document.querySelector(s);
+const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let A = null; try{ A = JSON.parse(localStorage.getItem('zool_auth')); }catch(e){}
+let tt; const toast = m => { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(tt); tt = setTimeout(() => t.style.display = 'none', 3000); };
+const jwt = t => { try{ const b = t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'); return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b), c => c.charCodeAt(0)))); }catch(e){ return {}; } };
+function setSession(t){ const p = jwt(t.access_token), m = p.user_metadata || {};
+  A = {access_token:t.access_token, refresh_token:t.refresh_token, exp:p.exp || 0, user:{id:p.sub, email:p.email || '', name:m.full_name || m.name || p.email || '', avatar:m.avatar_url || ''}};
+  localStorage.setItem('zool_auth', JSON.stringify(A)); }
+async function token(){
+  if(!A) return null; if(A.exp - Date.now()/1000 > 60) return A.access_token;
+  const r = await fetch(SB + '/auth/v1/token?grant_type=refresh_token', {method:'POST', headers:{apikey:KEY, 'Content-Type':'application/json'}, body:JSON.stringify({refresh_token:A.refresh_token})});
+  if(!r.ok){ localStorage.removeItem('zool_auth'); A = null; return null; } setSession(await r.json()); return A.access_token;
+}
+async function rpc(name, args){
+  const t = await token(); if(!t) return {error:'AUTH'};
+  const r = await fetch(SB + '/rest/v1/rpc/' + name, {method:'POST', headers:{apikey:KEY, Authorization:'Bearer ' + t, 'Content-Type':'application/json'}, body:JSON.stringify(args || {})});
+  const d = await r.json().catch(() => ({})); return r.ok ? d : {error:d.message || ('HTTP ' + r.status)};
+}
+const h = new URLSearchParams(location.hash.slice(1));
+if(h.get('access_token')){ setSession({access_token:h.get('access_token'), refresh_token:h.get('refresh_token')}); history.replaceState(null, '', location.pathname); }
+$('#gbtn').onclick = () => location.href = SB + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(location.origin + location.pathname);
+$('#out').onclick = () => { localStorage.removeItem('zool_auth'); location.replace(location.pathname); };
+
+const PN = {free:'مجانية', pro:'برو', max:'ماكس'}, fmt = n => Math.round(+n || 0).toLocaleString('en-US');
+const dt = s => s ? new Date(s).toLocaleString('ar', {numberingSystem:'latn', dateStyle:'medium', timeStyle:'short'}) : '—';
+const badge = (p, exp) => `<span class="badge ${p}">${PN[p] || p}${p !== 'free' && exp ? ' حتى ' + new Date(exp).toLocaleDateString('en-GB') : ''}</span>`;
+
+async function boot(){
+  if(!A) return;
+  const ov = await rpc('admin_overview');
+  if(ov.error){ $('#gmsg').textContent = ov.error === 'AUTH' ? 'انتهت الجلسة، سجّل الدخول' : (/forbidden/.test(ov.error) ? 'هذا الحساب ليس أدمن. نفّذ أمر الأدمن في SQL ببريدك.' : 'خطأ: ' + ov.error); return; }
+  $('#gate').hidden = true; $('#app').hidden = false; $('#who').textContent = A.user.email;
+  drawOverview(ov);
+}
+function drawOverview(o){
+  const max = Math.max(1, ...o.series.map(s => s.questions));
+  $('#pbadge').hidden = !o.pending_payments; $('#pbadge').textContent = o.pending_payments;
+  $('#t-ov').innerHTML = `<div class="grid">
+    ${[['المستخدمون',o.users_total],['جدد (7 أيام)',o.new_7d],['نشطون اليوم',o.active_today],['أسئلة اليوم',o.questions_today],['صور اليوم',o.images_today],['عمليات بحث اليوم',o.searches_today],['مشتركون مدفوعون',o.paid_users],['دفعات قيد المراجعة',o.pending_payments],['إيراد 30 يومًا ($)',fmt(o.revenue_usd_30d)],['تقييم 👍',o.feedback_up],['تقييم 👎',o.feedback_down]].map(([l,v]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
+    <div class="card"><h3>الأسئلة خلال آخر 14 يومًا</h3><div class="bars">${o.series.map(s => `<div class="bar" title="${s.users} مستخدم"><span>${s.questions}</span><i style="height:${Math.max(2, s.questions / max * 100)}%"></i><span>${s.day.slice(5)}</span></div>`).join('')}</div></div>`;
+}
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b));
+  ['ov','us','pay','set'].forEach(t => $('#t-' + t).hidden = t !== b.dataset.t);
+  if(b.dataset.t === 'ov') rpc('admin_overview').then(o => !o.error && drawOverview(o));
+  if(b.dataset.t === 'us') loadUsers(); if(b.dataset.t === 'pay') loadPays(); if(b.dataset.t === 'set') loadSettings();
+});
+
+/* المستخدمون */
+$('#usearch').onclick = loadUsers; $('#uq').onkeydown = e => { if(e.key === 'Enter') loadUsers(); };
+async function loadUsers(){
+  const u = await rpc('admin_users', {p_q:$('#uq').value.trim(), p_limit:60}); if(u.error) return toast(u.error);
+  $('#ulist').innerHTML = u.map(x => `<details class="card" data-id="${x.id}"><summary class="urow"><b>${esc(x.full_name || x.email)}</b> ${badge(x.plan_id, x.plan_expires_at)} ${x.banned ? '<span class="badge red">محظور</span>' : ''}${x.is_admin ? '<span class="badge">أدمن</span>' : ''}<span class="sp"></span><span class="muted">اليوم: ${x.used_today}</span></summary>
+    <p class="muted">${esc(x.email)} · انضم ${dt(x.created_at)} · آخر ظهور ${dt(x.last_seen)} · إحالات ${x.ref_count} · رصيد إضافي ${x.bonus}${x.limit_override != null ? ' · حد مخصص ' + x.limit_override : ''}</p>
+    <div class="f3"><div><label>الخطة</label><select class="up-plan"><option value="">بدون تغيير</option><option value="free">مجانية</option><option value="pro">برو</option><option value="max">ماكس</option></select></div>
+    <div><label>مدة الاشتراك (أيام)</label><input class="up-days" type="number" value="30"></div>
+    <div><label>إضافة رصيد أسئلة</label><input class="up-bonus" type="number" value="0"></div>
+    <div><label>حد يومي مخصص (0 = إلغاء)</label><input class="up-limit" type="number" placeholder="بدون تغيير"></div>
+    <div><label>الحظر</label><select class="up-ban"><option value="">بدون تغيير</option><option value="true">حظر</option><option value="false">رفع الحظر</option></select></div></div>
+    <button class="btn sm up-save" style="margin-top:12px">حفظ</button></details>`).join('') || '<p class="muted">لا نتائج</p>';
+  document.querySelectorAll('.up-save').forEach(b => b.onclick = async () => {
+    const d = b.closest('details'), g = c => d.querySelector(c).value, lim = g('.up-limit');
+    const r = await rpc('admin_update_user', {p_id:d.dataset.id, p_plan:g('.up-plan') || null, p_days:+g('.up-days') || 30, p_add_bonus:+g('.up-bonus') || 0,
+      p_banned:g('.up-ban') === '' ? null : g('.up-ban') === 'true', p_limit:lim === '' || +lim === 0 ? null : +lim, p_clear_limit:lim !== '' && +lim === 0});
+    r.error ? toast('خطأ: ' + r.error) : (toast('تم الحفظ'), loadUsers());
+  });
+}
+
+/* المدفوعات */
+$('#pfilter').onchange = loadPays;
+const SM = {pending:'قيد المراجعة', approved:'مقبولة', rejected:'مرفوضة'};
+async function loadPays(){
+  const p = await rpc('admin_payments', {p_status:$('#pfilter').value}); if(p.error) return toast(p.error);
+  $('#plist').innerHTML = p.map(x => `<div class="card" data-id="${x.id}"><div class="urow"><b>${esc(x.full_name || x.email)}</b>${badge(x.plan_id)}<span class="badge ${x.status === 'rejected' ? 'red' : x.status === 'approved' ? '' : 'free'}">${SM[x.status]}</span><span class="sp"></span><span class="muted">${dt(x.created_at)}</span></div>
+    <p>المبلغ: <b>${fmt(x.amount_sdg)} ج.س</b> (${x.amount_usd}$ × ${x.rate}) · رقم العملية: <b dir="ltr">${esc(x.reference)}</b></p><p class="muted">${esc(x.email)}${x.note ? ' · ملاحظة: ' + esc(x.note) : ''}</p>
+    ${x.receipt_path ? `<button class="btn sec sm p-rec" data-p="${esc(x.receipt_path)}">عرض الإيصال</button>` : '<span class="muted">بدون إيصال</span>'}
+    ${x.status === 'pending' ? `<div class="f2" style="margin-top:10px"><input class="p-note" placeholder="ملاحظة (اختياري)"><div class="urow"><button class="btn sm p-ok">قبول وتفعيل</button><button class="btn red sm p-no">رفض</button></div></div>` : ''}</div>`).join('') || '<p class="muted" style="margin-top:14px">لا توجد طلبات</p>';
+  document.querySelectorAll('.p-rec').forEach(b => b.onclick = async () => {
+    const t = await token(); const r = await fetch(SB + '/storage/v1/object/receipts/' + b.dataset.p, {headers:{apikey:KEY, Authorization:'Bearer ' + t}});
+    if(!r.ok) return toast('تعذّر فتح الإيصال'); $('#mimg').src = URL.createObjectURL(await r.blob()); $('#modal').hidden = false; });
+  const review = ok => async e => { const c = e.target.closest('.card'); const r = await rpc('admin_review_payment', {p_id:c.dataset.id, p_approve:ok, p_note:c.querySelector('.p-note').value || null});
+    r.error ? toast('خطأ: ' + r.error) : (toast(ok ? 'تم التفعيل' : 'تم الرفض'), loadPays(), rpc('admin_overview').then(o => !o.error && drawOverview(o))); };
+  document.querySelectorAll('.p-ok').forEach(b => b.onclick = review(true)); document.querySelectorAll('.p-no').forEach(b => b.onclick = review(false));
+}
+$('#modal').onclick = () => $('#modal').hidden = true;
+
+/* الإعدادات والخطط */
+const PF = [['name','الاسم'],['price_usd','السعر ($/شهر)'],['daily_questions','أسئلة يوميًا'],['daily_images','صور يوميًا'],['daily_searches','بحث ويب يوميًا'],['daily_deep','تفكير عميق يوميًا'],['max_out_tokens','سقف الرد (توكن)'],['max_think','سقف التفكير'],['max_history','رسائل السياق'],['max_chars','حروف الرسالة']];
+async function loadSettings(){
+  const r = await rpc('admin_get_settings'); if(r.error) return toast(r.error); const s = r.settings;
+  $('#t-set').innerHTML = `<div class="card"><h3>الدفع (بنكك)</h3><div class="f2"><div><label>سعر الدولار بالجنيه السوداني (حدّثه يوميًا)</label><input id="s-rate" type="number" value="${s.usd_sdg_rate}"></div><div><label>تقريب المبلغ لأقرب</label><input id="s-round" type="number" value="${s.round_to}"></div>
+    <div><label>اسم صاحب الحساب</label><input id="s-bn" value="${esc(s.bankak_name)}"></div><div><label>رقم حساب بنكك</label><input id="s-ba" value="${esc(s.bankak_account)}" dir="ltr"></div></div>
+    <label><input type="checkbox" id="s-pay" ${s.payments_enabled ? 'checked' : ''} style="width:auto"> تفعيل الاشتراكات والدفع داخل التطبيق</label></div>
+    <div class="card"><h3>التطبيق</h3><label>إعلان يظهر لكل المستخدمين (اتركه فارغًا للإخفاء)</label><textarea id="s-ann">${esc(s.announcement)}</textarea>
+    <label><input type="checkbox" id="s-mnt" ${s.maintenance ? 'checked' : ''} style="width:auto"> وضع الصيانة (يوقف الردود لغير الأدمن)</label></div>
+    <div class="card"><h3>الخطط والحدود</h3>${r.plans.map(p => `<div class="plan" data-id="${p.id}"><b>${p.id}</b><div class="f3">${PF.map(([k,l]) => `<div><label>${l}</label><input data-k="${k}" ${k === 'name' ? '' : 'type="number" step="any"'} value="${esc(p[k])}"></div>`).join('')}</div></div>`).join('')}</div>
+    <button class="btn" id="s-save">حفظ كل الإعدادات</button>`;
+  $('#s-save').onclick = async () => {
+    const plans = [...document.querySelectorAll('.plan')].map(d => { const o = {id:d.dataset.id}; d.querySelectorAll('input').forEach(i => o[i.dataset.k] = i.dataset.k === 'name' ? i.value : +i.value); return o; });
+    const res = await rpc('admin_save_settings', {p:{usd_sdg_rate:+$('#s-rate').value || 0, round_to:+$('#s-round').value || 1000, bankak_name:$('#s-bn').value, bankak_account:$('#s-ba').value,
+      payments_enabled:$('#s-pay').checked, maintenance:$('#s-mnt').checked, announcement:$('#s-ann').value, plans}});
+    res.error ? toast('خطأ: ' + res.error) : toast('تم حفظ الإعدادات');
+  };
+}
+boot();
+</script>
+</body>
+</html>
